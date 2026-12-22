@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model Service {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  description String
+  price       Int
+  duration    Int
+  active      Boolean       @default(true)
+  bookings    Booking[]
+  createdAt   DateTime      @default(now())
+}
+model Barber {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  experience  String
+  tagline     String
+  instagram   String?
+  active      Boolean       @default(true)
+  bookings    Booking[]
+  createdAt   DateTime      @default(now())
+}
+model Booking {
+  id          String        @id @default(cuid())
+  customer    String
+  phone       String
+  email       String?
+  date        DateTime
+  time        String
+  status      BookingStatus @default(CONFIRMED)
+  notes       String?
+  serviceId   String
+  barberId    String
+  service     Service       @relation(fields: [serviceId], references: [id])
+  barber      Barber        @relation(fields: [barberId], references: [id])
+  createdAt   DateTime      @default(now())
+  @@index([date, time, barberId])
+}
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+
